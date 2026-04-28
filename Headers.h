@@ -174,11 +174,6 @@
 - (void)YouModAutoFullscreen;
 @end
 
-@interface YTIPlayerResponse : NSObject
-- (BOOL)isPlayableInBackground;
-- (BOOL)isMonetized;
-@end
-
 @interface YTDataUtils : NSObject
 + (id)spamSignalsDictionary;
 + (id)spamSignalsDictionaryWithoutIDFA;
@@ -200,11 +195,6 @@
 - (void)setVisibleSections:(NSInteger)sections;
 @end
 
-@interface YTInlinePlayerBarContainerView : UIView
-- (void)setPlayerBarAlpha:(CGFloat)alpha;
-- (id)quietProgressBarColor;
-@end
-
 @interface YTSegmentableInlinePlayerBarView : UIView
 @property (nonatomic, assign) BOOL enableSnapToChapter;
 - (void)setBufferedProgressBarColor:(id)color;
@@ -212,10 +202,6 @@
 
 @interface YTAsyncCollectionView : UICollectionView
 - (void)deleteItemsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths;
-@end
-
-@interface YTVarispeedSwitchController : NSObject
-- (void)setDelegate:(id)delegate;
 @end
 
 @interface YTVarispeedSwitchControllerOption : NSObject
