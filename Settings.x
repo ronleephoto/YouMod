@@ -95,6 +95,26 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
     NSBundle *tweakBundle = YouModBundle();
     Class YTSettingsSectionItemClass = %c(YTSettingsSectionItem);
     YTSettingsViewController *settingsViewController = [self valueForKey:@"_settingsViewControllerDelegate"];
+    YTSettingsSectionItem *(^makeHeader)(NSString *) = ^YTSettingsSectionItem *(NSString *title) {
+        return [YTSettingsSectionItemClass itemWithTitle:nil
+            titleDescription:title
+            accessibilityIdentifier:nil
+            detailTextBlock:nil
+            selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+                return NO;
+            }];
+    };
+    YTSettingsSectionItem *(^makeSwitch)(NSString *, NSString *, NSString *) = ^YTSettingsSectionItem *(NSString *title, NSString *description, NSString *key) {
+        return [YTSettingsSectionItemClass switchItemWithTitle:title
+            titleDescription:description
+            accessibilityIdentifier:nil
+            switchOn:IS_ENABLED(key)
+            switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+                [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:key];
+                return YES;
+            }
+            settingItemId:0];
+    };
 
     // Tweak Version (at the top)
     // Thanks to the original codes from YTweaks by fosterbarnes - https://github.com/fosterbarnes/YTweaks/blob/e921591a89b87256a2b37c4788bd99282f70d9c2/Settings.x
@@ -1433,6 +1453,123 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:hidereportmenu];
 
+    // Section 12
+    // YTEnhancer mirror
+    [sectionItems addObject:makeHeader(@"YTEnhancer")];
+    [sectionItems addObject:makeHeader(@"YTEnhancer - Ads & Privacy")];
+    [sectionItems addObject:makeSwitch(@"Block All Ads", @"Remove ads from feed and player.", NoAds)];
+    [sectionItems addObject:makeSwitch(@"Remove Promotion Cards", @"Hide paid promotion banners in the player.", NoPromotionCards)];
+    [sectionItems addObject:makeSwitch(@"Remove Watermarks", @"Hide channel watermarks.", HideWaterMark)];
+
+    [sectionItems addObject:makeHeader(@"YTEnhancer - Interface")];
+    [sectionItems addObject:makeSwitch(@"Hide Subscription Bar", @"Remove the filter chips under Home.", HideSubbar)];
+    [sectionItems addObject:makeSwitch(@"Hide YouTube Logo", @"Remove the logo from the top bar.", HideYTLogo)];
+    [sectionItems addObject:makeSwitch(@"Sticky Navbar", @"Keep the navigation bar visible while scrolling.", StickyNavbar)];
+    YTSettingsSectionItem *enhancerHideShorts = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide Shorts"
+        titleDescription:@"Remove Shorts from the feed and tab bar."
+        accessibilityIdentifier:nil
+        switchOn:(IS_ENABLED(HideShortsShelf) && IS_ENABLED(HideShortsTab))
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideShortsShelf];
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideShortsTab];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:enhancerHideShorts];
+    YTSettingsSectionItem *enhancerHideCast = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide Cast Button"
+        titleDescription:@"Remove the cast button from the nav bar and player."
+        accessibilityIdentifier:nil
+        switchOn:(IS_ENABLED(HideCastButtonNav) && IS_ENABLED(HideCastButtonPlayer))
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideCastButtonNav];
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideCastButtonPlayer];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:enhancerHideCast];
+    [sectionItems addObject:makeSwitch(@"Hide Notifications", @"Remove the bell icon from the top bar.", HideNoti)];
+    [sectionItems addObject:makeSwitch(@"Hide Search Button", @"Remove the search icon from the top bar.", HideSearch)];
+    [sectionItems addObject:makeSwitch(@"Hide Voice Search", @"Remove the voice search button.", HideVoiceSearch)];
+    [sectionItems addObject:makeSwitch(@"OLED Mode", @"Force a pure black app appearance.", OLEDMode)];
+    [sectionItems addObject:makeSwitch(@"Hide HUD Messages", @"Hide toast-style popups.", HideHUDMsgs)];
+    [sectionItems addObject:makeSwitch(@"Hide Continue Watching", @"Remove the continue watching shelf from Home.", HideContinueWatching)];
+    [sectionItems addObject:makeSwitch(@"Hide Related Under Player", @"Remove the watch-next section under the player.", HideRelatedUnderPlayer)];
+
+    [sectionItems addObject:makeHeader(@"YTEnhancer - Player")];
+    [sectionItems addObject:makeSwitch(@"Background Playback", @"Allow videos to keep playing in the background.", BackgroundPlayback)];
+    [sectionItems addObject:makeSwitch(@"Portrait Fullscreen", @"Allow fullscreen in portrait orientation.", PortraitFullscreen)];
+    [sectionItems addObject:makeSwitch(@"Disable Autoplay", @"Stop videos from auto-playing when opened.", StopAutoplayVideo)];
+    [sectionItems addObject:makeSwitch(@"Auto Fullscreen", @"Enter fullscreen automatically on playback.", AutoFullScreen)];
+    [sectionItems addObject:makeSwitch(@"Force Miniplayer", @"Prefer miniplayer behavior when leaving playback.", Miniplayer)];
+    [sectionItems addObject:makeSwitch(@"Exit Fullscreen on End", @"Leave fullscreen when a video finishes.", AutoExitFullScreen)];
+    [sectionItems addObject:makeSwitch(@"Hide Dark BG Overlay", @"Remove the dark player overlay.", RemoveDarkOverlay)];
+    [sectionItems addObject:makeSwitch(@"Hide End-screen Cards", @"Hide creator end-screen overlays.", HideEndScreenCards)];
+    [sectionItems addObject:makeSwitch(@"Hide Related on Finish", @"Hide related videos shown at the end of playback.", HideRelatedOnFinish)];
+    [sectionItems addObject:makeSwitch(@"Persistent Progress Bar", @"Keep the progress bar visible.", PersistentProgressBar)];
+    [sectionItems addObject:makeSwitch(@"Red Progress Bar", @"Use a classic red played bar.", RedProgressBar)];
+    YTSettingsSectionItem *enhancerHidePrevNext = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide Prev/Next Buttons"
+        titleDescription:@"Remove the previous and next buttons in the player."
+        accessibilityIdentifier:nil
+        switchOn:(IS_ENABLED(HidePrevButton) && IS_ENABLED(HideNextButton))
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HidePrevButton];
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideNextButton];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:enhancerHidePrevNext];
+    [sectionItems addObject:makeSwitch(@"Replace with FF/Rewind", @"Swap previous/next for rewind/fast-forward.", ReplacePrevNext)];
+    [sectionItems addObject:makeSwitch(@"Hide Autoplay Toggle", @"Remove the autoplay switch from the overlay.", HideAutoPlayToggle)];
+    [sectionItems addObject:makeSwitch(@"Hide Subtitles Button", @"Remove the captions button from the overlay.", HideCaptionsButton)];
+    [sectionItems addObject:makeSwitch(@"Pause on Overlay", @"Pause when player controls appear.", PauseOnOverlay)];
+    [sectionItems addObject:makeSwitch(@"No Double-Tap to Seek", @"Disable double-tap seeking.", DisablesDoubleTap)];
+    [sectionItems addObject:makeSwitch(@"No Fullscreen Actions", @"Hide fullscreen action buttons.", HideFullAction)];
+    [sectionItems addObject:makeSwitch(@"No Free Zoom", @"Disable pinch-to-zoom in the player.", NoFreeZoom)];
+    [sectionItems addObject:makeSwitch(@"Don't Snap to Chapter", @"Disable chapter snapping while scrubbing.", DontSnapToChapter)];
+    [sectionItems addObject:makeSwitch(@"Stick Comment Sort", @"Keep comment sort chips visible while scrolling.", StickSortComments)];
+    [sectionItems addObject:makeSwitch(@"Hide Comment Sort", @"Remove the comment sort chips entirely.", HideSortComments)];
+    [sectionItems addObject:makeSwitch(@"Copy Link on Pause", @"Copy a timestamped URL when pausing.", CopyWithTimestamp)];
+    [sectionItems addObject:makeSwitch(@"Show End Time", @"Display the estimated video end time.", VideoEndTime)];
+    [sectionItems addObject:makeSwitch(@"24h End Time Format", @"Use a 24-hour clock for end time.", Format24Hr)];
+    [sectionItems addObject:makeSwitch(@"Extra Speed Options", @"Add playback speeds up to 5x.", ExtraSpeedOptions)];
+    [sectionItems addObject:makeSwitch(@"Classic Quality Selector", @"Use the classic video quality menu.", OldQualityPicker)];
+    [sectionItems addObject:makeSwitch(@"Disable Auto Captions", @"Turn captions off when a video loads.", DisableAutoCaptions)];
+    [sectionItems addObject:makeSwitch(@"Skip Content Warnings", @"Automatically confirm content warnings.", HideContentWarning)];
+    [sectionItems addObject:makeSwitch(@"Disable Hints", @"Disable in-app hints and tips.", DisableHints)];
+
+    [sectionItems addObject:makeHeader(@"YTEnhancer - Shorts")];
+    [sectionItems addObject:makeSwitch(@"Shorts Progress Bar", @"Always show the Shorts progress bar.", ShowShortsSeekbar)];
+    [sectionItems addObject:makeSwitch(@"Auto-skip Shorts", @"Advance to the next Short automatically.", AutoSkipShorts)];
+    [sectionItems addObject:makeSwitch(@"Open Shorts as Regular", @"Open Shorts in the regular player.", ShortsToRegular)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Like", @"Hide the like button in Shorts.", HideShortsLikeButton)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Dislike", @"Hide the dislike button in Shorts.", HideShortsDisLikeButton)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Comments", @"Hide the comments button in Shorts.", HideShortsCommentButton)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Remix", @"Hide the remix button in Shorts.", HideShortsRemixButton)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Share", @"Hide the share button in Shorts.", HideShortsShareButton)];
+    [sectionItems addObject:makeSwitch(@"Hide Shorts Logo", @"Hide the Shorts logo overlay.", HideShortsLogo)];
+    [sectionItems addObject:makeSwitch(@"Hide Channel Name", @"Hide channel name UI in Shorts.", HideShortsChannelName)];
+    [sectionItems addObject:makeSwitch(@"Hide Description", @"Hide title and description UI in Shorts.", HideShortsDescription)];
+    [sectionItems addObject:makeSwitch(@"Hide Subscriptions Row", @"Hide subscription UI in Shorts.", HideShortsSubscriptions)];
+
+    [sectionItems addObject:makeHeader(@"YTEnhancer - SponsorBlock")];
+    [sectionItems addObject:makeSwitch(@"Enable SponsorBlock", @"Enable community-powered sponsor skipping.", SponsorBlockEnabled)];
+    [sectionItems addObject:makeSwitch(@"Skip Sponsors", @"Skip paid sponsorship segments.", SBSkipSponsors)];
+    [sectionItems addObject:makeSwitch(@"Skip Intros", @"Skip intros and recaps.", SBSkipIntros)];
+    [sectionItems addObject:makeSwitch(@"Skip Outros", @"Skip outros.", SBSkipOutros)];
+    [sectionItems addObject:makeSwitch(@"Skip Interaction Reminders", @"Skip like and subscribe reminders.", SBSkipInteraction)];
+    [sectionItems addObject:makeSwitch(@"Skip Self-Promotion", @"Skip creator self-promotion segments.", SBSkipSelfPromo)];
+    [sectionItems addObject:makeSwitch(@"Skip Non-Music", @"Skip non-music segments in music videos.", SBSkipNonMusic)];
+    [sectionItems addObject:makeSwitch(@"Show Skip Toast", @"Show a toast when a segment is skipped.", SBShowToast)];
+
+    [sectionItems addObject:makeHeader(@"YTEnhancer - Context Menu")];
+    [sectionItems addObject:makeSwitch(@"Remove Play Next in Queue", @"Hide Play next in queue from the video menu.", HidePlayInNextQueue)];
+    [sectionItems addObject:makeSwitch(@"Remove Watch Later", @"Hide Watch Later from the video menu.", RemoveWatchLaterMenu)];
+    [sectionItems addObject:makeSwitch(@"Remove Save to Playlist", @"Hide Save to playlist from the video menu.", RemoveSaveToPlaylistMenu)];
+    [sectionItems addObject:makeSwitch(@"Remove Share", @"Hide Share from the video menu.", RemoveShareMenu)];
+    [sectionItems addObject:makeSwitch(@"Remove Not Interested", @"Hide Not Interested from the video menu.", RemoveNotInterestedMenu)];
+    [sectionItems addObject:makeSwitch(@"Remove Don't Recommend", @"Hide Don't recommend channel from the video menu.", RemoveDontRecommendMenu)];
+    [sectionItems addObject:makeSwitch(@"Remove Report", @"Hide Report from the video menu.", RemoveReportMenu)];
+
     if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)]) {
         YTIIcon *icon = [%c(YTIIcon) new];
         icon.iconType = YT_TUNE;
@@ -1455,6 +1592,10 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{
         AutoClearCache: @YES,
         NoAds: @YES,
+        NoPromotionCards: @YES,
+        BackgroundPlayback: @YES,
+        SBSkipSponsors: @YES,
+        SBShowToast: @YES,
         YTPremiumLogo: @YES,
         HideCreateButton: @YES,
         HideCastButtonNav: @YES,

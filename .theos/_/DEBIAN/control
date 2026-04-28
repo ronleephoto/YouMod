@@ -1,0 +1,10 @@
+Package: dev.water888.youmod
+Name: YouMod
+Description: A lightweight YouTube enhancer
+Maintainer: Tonwalter888
+Author: Tonwalter888
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 14.0)
+Architecture: iphoneos-arm
+Version: 1.0.1
+Installed-Size: 608

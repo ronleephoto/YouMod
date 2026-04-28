@@ -872,23 +872,23 @@ static BOOL isDarkMode(UIView *view) {
 // Background playback
 %hook YTIBackgroundOfflineSettingCategoryEntryRenderer
 %new(B@:)
-- (BOOL)isBackgroundEnabled { return YES; }
+- (BOOL)isBackgroundEnabled { return IS_ENABLED(BackgroundPlayback); }
 %end
 
 %hook MLVideo
-- (BOOL)playableInBackground { return YES; }
+- (BOOL)playableInBackground { return IS_ENABLED(BackgroundPlayback) ? YES : %orig; }
 %end
 
 %hook YTIPlayabilityStatus
-- (BOOL)isPlayableInBackground { return YES; }
+- (BOOL)isPlayableInBackground { return IS_ENABLED(BackgroundPlayback) ? YES : %orig; }
 %end
 
 %hook YTPlaybackData
-- (BOOL)isPlayableInBackground { return YES; }
+- (BOOL)isPlayableInBackground { return IS_ENABLED(BackgroundPlayback) ? YES : %orig; }
 %end
 
 %hook YTIPlayerResponse
-- (BOOL)isPlayableInBackground { return YES; }
+- (BOOL)isPlayableInBackground { return IS_ENABLED(BackgroundPlayback) ? YES : %orig; }
 %end
 
 // Try to disable Shorts PiP

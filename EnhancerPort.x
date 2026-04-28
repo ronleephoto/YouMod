@@ -1,4 +1,5 @@
 #import "Headers.h"
+#import "SponsorBlock.h"
 #import <objc/message.h>
 
 static NSString *YouModAdIdentifier(NSString *description) {
@@ -75,6 +76,57 @@ static NSMutableArray *YouModFilteredSectionRenderers(NSArray *sectionRenderers)
 
     if (sectionIndexes.count) [filteredSections removeObjectsAtIndexes:sectionIndexes];
     return filteredSections;
+}
+
+static void YouModHandlePlaybackTimeChange(id player, id video, id videoTime) {
+    NSTimeInterval current = 0;
+    @try {
+        current = [[videoTime valueForKey:@"time"] doubleValue];
+    } @catch (...) {}
+
+    NSString *videoID = nil;
+    @try {
+        videoID = [player valueForKey:@"contentVideoID"];
+    } @catch (...) {}
+
+    if (IS_ENABLED(SponsorBlockEnabled) && videoID.length) {
+        SBSegment *segment = [[SponsorBlockManager sharedManager] segmentToSkipAtTime:current forVideoID:videoID];
+        if (segment) {
+            segment.skipped = YES;
+            @try {
+                [video seekToTime:segment.end];
+            } @catch (...) {}
+            if (IS_ENABLED(SBShowToast)) {
+                NSString *name = [[SponsorBlockManager sharedManager] displayNameForCategory:segment.category];
+                id responder = nil;
+                @try {
+                    responder = [%c(YTUIUtils) topViewControllerForPresenting];
+                } @catch (...) {}
+                id toast = [%c(YTToastResponderEvent) eventWithMessage:[NSString stringWithFormat:@"Skipped: %@", name ?: @"Segment"]
+                                                        firstResponder:responder];
+                [toast send];
+            }
+        }
+    }
+
+    if (IS_ENABLED(AutoSkipShorts)) {
+        NSTimeInterval totalDuration = 0;
+        @try {
+            totalDuration = [[video valueForKey:@"totalMediaTime"] doubleValue];
+        } @catch (...) {}
+        if (totalDuration > 0 && current >= totalDuration - 0.5) {
+            id parent = nil;
+            @try {
+                parent = [player parentViewController];
+            } @catch (...) {}
+            if ([NSStringFromClass([parent class]) isEqualToString:@"YTShortsPlayerViewController"]) {
+                SEL advanceSelector = NSSelectorFromString(@"reelContentViewRequestsAdvanceToNextVideo:");
+                if ([parent respondsToSelector:advanceSelector]) {
+                    ((void(*)(id,SEL,id))objc_msgSend)(parent, advanceSelector, nil);
+                }
+            }
+        }
+    }
 }
 
 %hook YTIPlayerResponse
@@ -165,6 +217,70 @@ static NSMutableArray *YouModFilteredSectionRenderers(NSArray *sectionRenderers)
 }
 %end
 
+%hook YTSettings
+- (void)setDisableMDXDeviceDiscovery:(BOOL)enabled { %orig((IS_ENABLED(HideCastButtonNav) || IS_ENABLED(HideCastButtonPlayer)) ? YES : enabled); }
+- (BOOL)areHintsDisabled { return IS_ENABLED(DisableHints) ? YES : %orig; }
+- (void)setHintsDisabled:(BOOL)enabled { %orig(IS_ENABLED(DisableHints) ? YES : enabled); }
+%end
+
+%hook MDXPlaybackRouteButtonController
+- (BOOL)isPersistentCastIconEnabled { return (IS_ENABLED(HideCastButtonNav) || IS_ENABLED(HideCastButtonPlayer)) ? NO : %orig; }
+- (void)updateRouteButton:(id)button { if (!(IS_ENABLED(HideCastButtonNav) || IS_ENABLED(HideCastButtonPlayer))) %orig; }
+- (void)updateAllRouteButtons { if (!(IS_ENABLED(HideCastButtonNav) || IS_ENABLED(HideCastButtonPlayer))) %orig; }
+%end
+
+%hook YTHeaderView
+- (BOOL)stickyNavHeaderEnabled { return IS_ENABLED(StickyNavbar) ? YES : %orig; }
+%end
+
+%hook YTHUDMessageView
+- (instancetype)initWithMessage:(id)message dismissHandler:(id)handler {
+    return IS_ENABLED(HideHUDMsgs) ? nil : %orig;
+}
+%end
+
+%hook YTMainAppControlsOverlayView
+- (void)setOverlayVisible:(BOOL)visible {
+    %orig;
+    if (!IS_ENABLED(PauseOnOverlay)) return;
+    id playerViewController = nil;
+    @try {
+        playerViewController = self.playerViewController;
+    } @catch (...) {}
+    if (!playerViewController) return;
+    SEL selector = visible ? @selector(pause) : @selector(play);
+    if ([playerViewController respondsToSelector:selector]) {
+        ((void(*)(id,SEL))objc_msgSend)(playerViewController, selector);
+    }
+}
+%end
+
+%hook YTMainAppVideoPlayerOverlayViewController
+- (void)setPaidContentWithPlayerData:(id)playerData { if (!IS_ENABLED(NoPromotionCards)) %orig; }
+
+- (void)playerOverlayProvider:(id)provider didInsertPlayerOverlay:(id)overlay {
+    if (IS_ENABLED(NoPromotionCards)) {
+        @try {
+            NSString *identifier = [overlay valueForKey:@"overlayIdentifier"];
+            if ([identifier isEqualToString:@"player_overlay_paid_content"]) return;
+        } @catch (...) {}
+    }
+    %orig;
+}
+
+- (void)didPressPause:(id)sender {
+    %orig;
+    if (!IS_ENABLED(CopyWithTimestamp)) return;
+    @try {
+        NSTimeInterval time = ((NSTimeInterval(*)(id,SEL))objc_msgSend)(self, @selector(mediaTime));
+        NSString *videoID = ((NSString *(*)(id,SEL))objc_msgSend)(self, @selector(videoID));
+        if (videoID.length) {
+            [UIPasteboard generalPasteboard].string = [NSString stringWithFormat:@"https://www.youtube.com/watch?v=%@&t=%lds", videoID, (long)time];
+        }
+    } @catch (...) {}
+}
+%end
+
 %hook YTInlinePlayerBarContainerView
 - (void)setPlayerBarAlpha:(CGFloat)alpha { %orig(IS_ENABLED(PersistentProgressBar) ? 1.0 : alpha); }
 - (id)quietProgressBarColor { return IS_ENABLED(RedProgressBar) ? [UIColor redColor] : %orig; }
@@ -181,6 +297,11 @@ static NSMutableArray *YouModFilteredSectionRenderers(NSArray *sectionRenderers)
     }
     %orig(color);
 }
+
+- (void)didMoveToWindow {
+    %orig;
+    if (IS_ENABLED(DontSnapToChapter)) self.enableSnapToChapter = NO;
+}
 %end
 
 %hook YTColdConfig
@@ -191,6 +312,11 @@ static NSMutableArray *YouModFilteredSectionRenderers(NSArray *sectionRenderers)
 - (BOOL)videoZoomFreeZoomEnabledGlobalConfig { return IS_ENABLED(NoFreeZoom) ? NO : %orig; }
 - (BOOL)enableHideChipsInTheCommentsHeaderOnScrollIos { return IS_ENABLED(StickSortComments) ? NO : %orig; }
 - (BOOL)enableChipsInTheCommentsHeaderIos { return IS_ENABLED(HideSortComments) ? NO : %orig; }
+- (BOOL)shouldUseAppThemeSetting { return YES; }
+- (BOOL)isLandscapeEngagementPanelSwipeRightToDismissEnabled { return YES; }
+- (BOOL)enableSwipeToRemoveInPlaylistWatchEp { return YES; }
+- (BOOL)iosEnableVideoPlayerScrubber { return IS_ENABLED(ShowShortsSeekbar) ? YES : %orig; }
+- (BOOL)mobileShortsTabInlined { return IS_ENABLED(ShowShortsSeekbar) ? YES : %orig; }
 %end
 
 %hook YTVarispeedSwitchController
@@ -226,6 +352,117 @@ static NSMutableArray *YouModFilteredSectionRenderers(NSArray *sectionRenderers)
         [controller setValue:[options copy] forKey:@"_options"];
     }
     %orig;
+}
+%end
+
+%hook YTMainAppVideoPlayerOverlayView
+- (BOOL)isWatermarkEnabled { return IS_ENABLED(HideWaterMark) ? NO : %orig; }
+%end
+
+%hook YTAnnotationsViewController
+- (void)loadFeaturedChannelWatermark { if (!IS_ENABLED(HideWaterMark)) %orig; }
+%end
+
+%hook YTFullscreenEngagementOverlayController
+- (void)setRelatedVideosVisible:(BOOL)visible { %orig(IS_ENABLED(HideRelatedOnFinish) ? NO : visible); }
+%end
+
+%hook YTWatchMiniBarViewController
+- (void)updateMiniBarPlayerStateFromRenderer { if (!IS_ENABLED(Miniplayer)) %orig; }
+%end
+
+%hook YTWatchViewController
+- (unsigned long long)allowedFullScreenOrientations {
+    return IS_ENABLED(PortraitFullscreen) ? UIInterfaceOrientationMaskAllButUpsideDown : %orig;
+}
+%end
+
+%hook YTPlayerViewController
+- (void)loadWithPlayerTransition:(id)transition playbackConfig:(id)config {
+    %orig;
+
+    NSString *videoID = nil;
+    @try {
+        videoID = [self valueForKey:@"contentVideoID"];
+    } @catch (...) {}
+
+    if (IS_ENABLED(DisableAutoCaptions)) {
+        [self performSelector:@selector(setActiveCaptionTrack:) withObject:nil afterDelay:1.0];
+    }
+    if (IS_ENABLED(ShortsToRegular)) {
+        [self performSelector:@selector(youmod_openShortAsRegular) withObject:nil afterDelay:0.5];
+    }
+    if (videoID.length && IS_ENABLED(SponsorBlockEnabled)) {
+        [[SponsorBlockManager sharedManager] clearCacheForVideoID:videoID];
+        [[SponsorBlockManager sharedManager] fetchSegmentsForVideoID:videoID completion:nil];
+    }
+}
+
+- (void)prepareToLoadWithPlayerTransition:(id)transition expectedLayout:(id)layout {
+    %orig;
+    if (IS_ENABLED(ShortsToRegular)) {
+        [self performSelector:@selector(youmod_openShortAsRegular) withObject:nil afterDelay:0.5];
+    }
+}
+
+- (void)singleVideo:(id)video currentVideoTimeDidChange:(id)time {
+    %orig;
+    YouModHandlePlaybackTimeChange(self, video, time);
+}
+
+- (void)potentiallyMutatedSingleVideo:(id)video currentVideoTimeDidChange:(id)time {
+    %orig;
+    YouModHandlePlaybackTimeChange(self, video, time);
+}
+
+%new
+- (void)youmod_openShortAsRegular {
+    NSString *videoID = nil;
+    @try {
+        videoID = [self valueForKey:@"contentVideoID"];
+    } @catch (...) {}
+    if (!videoID.length) return;
+    if (![NSStringFromClass([self.parentViewController class]) isEqualToString:@"YTShortsPlayerViewController"]) return;
+    NSURL *url = [NSURL URLWithString:[NSString stringWithFormat:@"vnd.youtube://%@", videoID]];
+    if ([[UIApplication sharedApplication] canOpenURL:url]) {
+        [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
+    }
+}
+%end
+
+%hook YTReelWatchPlaybackOverlayView
+- (void)setReelLikeButton:(id)button { if (!IS_ENABLED(HideShortsLikeButton)) %orig; }
+- (void)setReelDislikeButton:(id)button { if (!IS_ENABLED(HideShortsDisLikeButton)) %orig; }
+- (void)setViewCommentButton:(id)button { if (!IS_ENABLED(HideShortsCommentButton)) %orig; }
+- (void)setRemixButton:(id)button { if (!IS_ENABLED(HideShortsRemixButton)) %orig; }
+- (void)setShareButton:(id)button { if (!IS_ENABLED(HideShortsShareButton)) %orig; }
+%end
+
+%hook YTReelHeaderView
+- (void)setTitleLabelVisible:(BOOL)visible animated:(BOOL)animated {
+    %orig(IS_ENABLED(HideShortsLogo) ? NO : visible, animated);
+}
+%end
+
+%hook YTReelWatchHeaderView
+- (void)setChannelBarElementRenderer:(id)renderer { if (!IS_ENABLED(HideShortsChannelName)) %orig; }
+- (void)setHeaderRenderer:(id)renderer { if (!IS_ENABLED(HideShortsDescription)) %orig; }
+- (void)setShortsVideoTitleElementRenderer:(id)renderer { if (!IS_ENABLED(HideShortsDescription)) %orig; }
+%end
+
+%hook YTReelChannelBarViewController
+- (void)setChannelBarElementRenderer:(id)renderer { if (!IS_ENABLED(HideShortsSubscriptions)) %orig; }
+%end
+
+%hook YTAppViewController
+- (void)viewDidAppear:(BOOL)animated {
+    %orig;
+    if (IS_ENABLED(OLEDMode)) {
+        if (@available(iOS 13.0, *)) {
+            self.view.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+        }
+        self.view.backgroundColor = [UIColor blackColor];
+    }
 }
 %end
 
