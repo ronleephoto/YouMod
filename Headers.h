@@ -41,6 +41,9 @@
 #define INTFORVAL(v) [[NSUserDefaults standardUserDefaults] integerForKey:v]
 // Cache
 #define AutoClearCache @"YouModAutoClearCache"
+// Ads & Privacy
+#define NoAds @"YouModNoAds"
+#define HideContinueWatching @"YouModHideContinueWatching"
 // Appearance
 #define OLEDKeyboard @"YouModEnablesOLEDKeyboard"
 // Navigation bar
@@ -79,6 +82,14 @@
 // #define HideRelateVideo @"YouModHideRelateVideoOnFinish"
 #define AutoFullScreen @"YouModAutoFullScreen"
 #define OldQualityPicker @"YouModUseOldQualityPicker"
+#define HideRelatedUnderPlayer @"YouModHideRelatedUnderPlayer"
+#define PersistentProgressBar @"YouModPersistentProgressBar"
+#define RedProgressBar @"YouModRedProgressBar"
+#define ReplacePrevNext @"YouModReplacePrevNext"
+#define NoFreeZoom @"YouModDisableFreeZoom"
+#define StickSortComments @"YouModStickSortComments"
+#define HideSortComments @"YouModHideSortComments"
+#define ExtraSpeedOptions @"YouModExtraSpeedOptions"
 #define HideLikeButton @"YouModHideLikeButton"
 #define HideDisLikeButton @"YouModHideDisLikeButton"
 #define HideShareButton @"YouModHideShareButton"
@@ -118,6 +129,12 @@
 #define DisablesSnackBar @"YouModDisablesSnackBar"
 #define HideStartupAni @"YouModHideStartupAnimations"
 #define HidePlayInNextQueue @"YouModHidePlayInNextQueue"
+#define RemoveWatchLaterMenu @"YouModRemoveWatchLaterMenu"
+#define RemoveSaveToPlaylistMenu @"YouModRemoveSaveToPlaylistMenu"
+#define RemoveShareMenu @"YouModRemoveShareMenu"
+#define RemoveNotInterestedMenu @"YouModRemoveNotInterestedMenu"
+#define RemoveDontRecommendMenu @"YouModRemoveDontRecommendMenu"
+#define RemoveReportMenu @"YouModRemoveReportMenu"
 #define HideLikeDislikeVotes @"YouModHideLikeDislikeVotes"
 
 #define YT_BUNDLE_ID @"com.google.ios.youtube"
@@ -155,6 +172,54 @@
 
 @interface YTPlayerViewController (YouMod)
 - (void)YouModAutoFullscreen;
+@end
+
+@interface YTIPlayerResponse : NSObject
+- (BOOL)isPlayableInBackground;
+- (BOOL)isMonetized;
+@end
+
+@interface YTDataUtils : NSObject
++ (id)spamSignalsDictionary;
++ (id)spamSignalsDictionaryWithoutIDFA;
+@end
+
+@interface YTAdsInnerTubeContextDecorator : NSObject
+- (void)decorateContext:(id)ctx;
+@end
+
+@interface YTAccountScopedAdsInnerTubeContextDecorator : NSObject
+- (void)decorateContext:(id)ctx;
+@end
+
+@interface YTSectionListViewController : UIViewController
+- (void)loadWithModel:(id)model;
+@end
+
+@interface YTWatchNextResultsViewController : UIViewController
+- (void)setVisibleSections:(NSInteger)sections;
+@end
+
+@interface YTInlinePlayerBarContainerView : UIView
+- (void)setPlayerBarAlpha:(CGFloat)alpha;
+- (id)quietProgressBarColor;
+@end
+
+@interface YTSegmentableInlinePlayerBarView : UIView
+@property (nonatomic, assign) BOOL enableSnapToChapter;
+- (void)setBufferedProgressBarColor:(id)color;
+@end
+
+@interface YTAsyncCollectionView : UICollectionView
+- (void)deleteItemsAtIndexPaths:(NSArray<NSIndexPath *> *)indexPaths;
+@end
+
+@interface YTVarispeedSwitchController : NSObject
+- (void)setDelegate:(id)delegate;
+@end
+
+@interface YTVarispeedSwitchControllerOption : NSObject
+- (instancetype)initWithTitle:(NSString *)title rate:(float)rate;
 @end
 
 @interface SSOConfiguration : NSObject

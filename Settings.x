@@ -243,6 +243,39 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
     [sectionItems addObject:autocache];
 
     // Section 3
+    // Ads & Privacy
+    YTSettingsSectionItem *adsPrivacy = [YTSettingsSectionItemClass itemWithTitle:nil
+        titleDescription:@"Ads & Privacy"
+        accessibilityIdentifier:nil
+        detailTextBlock:nil
+        selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+            return NO;
+        }];
+    [sectionItems addObject:adsPrivacy];
+
+    YTSettingsSectionItem *blockads = [YTSettingsSectionItemClass switchItemWithTitle:@"Block ads"
+        titleDescription:@"Remove feed ads, promoted videos, and player ads."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(NoAds)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:NoAds];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:blockads];
+
+    YTSettingsSectionItem *hidecontinuewatching = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide Continue Watching"
+        titleDescription:@"Remove the continue watching shelf from Home."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(HideContinueWatching)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideContinueWatching];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidecontinuewatching];
+
+    // Section 4
     // Appearance
     YTSettingsSectionItem *apper = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"APPEARANCE")
@@ -265,7 +298,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:oledkeyboard];
 
-    // Section 4
+    // Section 5
     // Navigation bar
     YTSettingsSectionItem *navbar = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"NAVBAR")
@@ -362,7 +395,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:hidecastbuttonnav];
 
-    // Section 5
+    // Section 6
     // Feed
     YTSettingsSectionItem *feed = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"FEED")
@@ -457,7 +490,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:hidemembutton];
 
-    // Section 6
+    // Section 7
     // Player
     YTSettingsSectionItem *player = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"PLAYER")
@@ -710,6 +743,94 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:oldqualitypicker];
 
+    YTSettingsSectionItem *hiderelatedunderplayer = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide related under player"
+        titleDescription:@"Remove the watch-next section shown beneath the player."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(HideRelatedUnderPlayer)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideRelatedUnderPlayer];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hiderelatedunderplayer];
+
+    YTSettingsSectionItem *persistentprogressbar = [YTSettingsSectionItemClass switchItemWithTitle:@"Persistent progress bar"
+        titleDescription:@"Keep the player progress bar visible."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(PersistentProgressBar)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:PersistentProgressBar];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:persistentprogressbar];
+
+    YTSettingsSectionItem *redprogressbar = [YTSettingsSectionItemClass switchItemWithTitle:@"Classic red progress bar"
+        titleDescription:@"Use a red played bar with a gray buffered bar."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RedProgressBar)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RedProgressBar];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:redprogressbar];
+
+    YTSettingsSectionItem *replaceprevnext = [YTSettingsSectionItemClass switchItemWithTitle:@"Replace prev/next with rewind/fast-forward"
+        titleDescription:@"Swap the previous and next paddles for rewind and fast-forward."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(ReplacePrevNext)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:ReplacePrevNext];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:replaceprevnext];
+
+    YTSettingsSectionItem *disablefreezoom = [YTSettingsSectionItemClass switchItemWithTitle:@"Disable free zoom"
+        titleDescription:@"Turn off pinch-to-zoom in the player."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(NoFreeZoom)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:NoFreeZoom];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:disablefreezoom];
+
+    YTSettingsSectionItem *stickcommentsort = [YTSettingsSectionItemClass switchItemWithTitle:@"Stick comment sort"
+        titleDescription:@"Keep the comment sort chips visible while scrolling."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(StickSortComments)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:StickSortComments];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:stickcommentsort];
+
+    YTSettingsSectionItem *hidecommentsort = [YTSettingsSectionItemClass switchItemWithTitle:@"Hide comment sort"
+        titleDescription:@"Remove the comment sort chips entirely."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(HideSortComments)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:HideSortComments];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidecommentsort];
+
+    YTSettingsSectionItem *extraspeedoptions = [YTSettingsSectionItemClass switchItemWithTitle:@"Extra speed options"
+        titleDescription:@"Add 2.5x, 3x, 3.5x, 4x, and 5x playback speeds."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(ExtraSpeedOptions)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:ExtraSpeedOptions];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:extraspeedoptions];
+
     // Hide like button
     YTSettingsSectionItem *hidelikebutton = [YTSettingsSectionItemClass switchItemWithTitle:LOC(@"HIDE_LIKE_BUTTON")
         titleDescription:LOC(@"HIDE_LIKE_BUTTON_DESC")
@@ -808,7 +929,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
     [sectionItems addObject:hidedownloadbutton];
     */
 
-    // Section 7
+    // Section 8
     // Shorts
     YTSettingsSectionItem *shorts = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"SHORTS")
@@ -1116,7 +1237,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:hidesubscripttab];
 
-    // Section 9
+    // Section 10
     // Miscellaneous
     YTSettingsSectionItem *miscell = [YTSettingsSectionItemClass itemWithTitle:nil
         titleDescription:LOC(@"MISCELLANEOUS")
@@ -1235,6 +1356,83 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
         settingItemId:0];
     [sectionItems addObject:hidelikedislikevotes];
 
+    // Section 11
+    // Context menu
+    YTSettingsSectionItem *contextmenu = [YTSettingsSectionItemClass itemWithTitle:nil
+        titleDescription:@"Context Menu"
+        accessibilityIdentifier:nil
+        detailTextBlock:nil
+        selectBlock:^BOOL (YTSettingsCell *cell, NSUInteger arg1) {
+            return NO;
+        }];
+    [sectionItems addObject:contextmenu];
+
+    YTSettingsSectionItem *hidewatchlatermenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Watch Later"
+        titleDescription:@"Hide Watch Later from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveWatchLaterMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveWatchLaterMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidewatchlatermenu];
+
+    YTSettingsSectionItem *hidesavetoplaylistmenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Save to playlist"
+        titleDescription:@"Hide Save to playlist from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveSaveToPlaylistMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveSaveToPlaylistMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidesavetoplaylistmenu];
+
+    YTSettingsSectionItem *hidesharemenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Share"
+        titleDescription:@"Hide Share from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveShareMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveShareMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidesharemenu];
+
+    YTSettingsSectionItem *hidenotinterestedmenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Not Interested"
+        titleDescription:@"Hide Not Interested from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveNotInterestedMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveNotInterestedMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidenotinterestedmenu];
+
+    YTSettingsSectionItem *hidedontrecommendmenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Don't recommend channel"
+        titleDescription:@"Hide Don't recommend channel from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveDontRecommendMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveDontRecommendMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidedontrecommendmenu];
+
+    YTSettingsSectionItem *hidereportmenu = [YTSettingsSectionItemClass switchItemWithTitle:@"Remove Report"
+        titleDescription:@"Hide Report from the video menu."
+        accessibilityIdentifier:nil
+        switchOn:IS_ENABLED(RemoveReportMenu)
+        switchBlock:^BOOL (YTSettingsCell *cell, BOOL enabled) {
+            [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:RemoveReportMenu];
+            return YES;
+        }
+        settingItemId:0];
+    [sectionItems addObject:hidereportmenu];
+
     if ([settingsViewController respondsToSelector:@selector(setSectionItems:forCategory:title:icon:titleDescription:headerHidden:)]) {
         YTIIcon *icon = [%c(YTIIcon) new];
         icon.iconType = YT_TUNE;
@@ -1256,6 +1454,7 @@ static NSString *GetCacheSize() { // YTLite - @dayanch96
 %ctor {
     [[NSUserDefaults standardUserDefaults] registerDefaults:@{
         AutoClearCache: @YES,
+        NoAds: @YES,
         YTPremiumLogo: @YES,
         HideCreateButton: @YES,
         HideCastButtonNav: @YES,
